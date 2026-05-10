@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SurVis Literature: ASD Prediction</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe0ea;
+      --accent: #1f4e79;
+      --survey: #e58b2a;
+      --soft: #eef3f8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1f4e79, #12324f);
+      color: white;
+      padding: 26px 36px;
+    }
+
+    header h1 {
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    header p {
+      margin: 4px 0;
+      opacity: 0.95;
+    }
+
+    main {
+      padding: 18px 24px 32px;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+      padding: 11px;
+      margin-bottom: 14px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 0.7fr;
+      gap: 9px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      background: #fbfcff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+
+    .left-side {
+      position: sticky;
+      top: 16px;
+    }
+
+    .right-side {
+      min-width: 0;
+    }
+
+    .right-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .right-title h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .right-title span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.35;
+      margin-bottom: 7px;
+    }
+
+    .tagrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 7px 0;
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--soft);
+      border: 1px solid #d8e4ef;
+      color: #244b6a;
+      border-radius: 999px;
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .type-survey {
+      background: #fff2df;
+      border-color: #f3c27c;
+      color: #7a4300;
+    }
+
+    .doi {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    /* Better scaled bar chart */
+    .chart-box h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .bar-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      height: 210px;
+      padding: 12px 4px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-item {
+      text-align: center;
+      flex: 1;
+      min-width: 42px;
+    }
+
+    .bar-number {
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .bar {
+      margin: 0 auto 8px;
+      width: 32px;
+      display: flex;
+      flex-direction: column-reverse;
+      border-radius: 8px 8px 4px 4px;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .seg-research {
+      background: var(--accent);
+    }
+
+    .seg-survey {
+      background: var(--survey);
+    }
+
+    .bar-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border-radius: 3px;
+      margin-right: 7px;
+      vertical-align: -1px;
+    }
+
+    .caption {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 11px;
+      padding: 20px 40px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .left-side {
+        position: static;
+      }
+
+      .controls, .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>SurVis Literature: Machine Learning Models for ASD Prediction</h1>
+    <p>Name : Aditya Raj, Student Id: 20804661 </p>
+    <p>COMP4037 Research Methods Coursework 3</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="controls">
+        <input id="search" placeholder="Search title, authors, keywords..." />
+        <select id="category">
+          <option value="">All categories</option>
+        </select>
+        <select id="type">
+          <option value="">All paper types</option>
+          <option value="Research Paper">Research Papers</option>
+          <option value="Survey Paper">Survey Paper</option>
+        </select>
+        <select id="year">
+          <option value="">All years</option>
+        </select>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">10</strong><span>Total papers shown</span></div>
+        <div class="stat"><strong>1</strong><span>Survey paper</span></div>
+        <div class="stat"><strong>9</strong><span>Research papers</span></div>
+        <div class="stat"><strong>2013–2024</strong><span>Publication range</span></div>
+      </div>
+    </section>
+
+    <section class="main-layout">
+      <aside class="left-side">
+        <div class="panel chart-box">
+          <h2>Publication Year and Type</h2>
+          <div id="barChart" class="bar-wrap"></div>
+          <div class="legend">
+            <span><span class="swatch" style="background:#1f4e79"></span>Research Papers</span>
+            <span><span class="swatch" style="background:#e58b2a"></span>Survey Paper</span>
+          </div>
+          <p class="caption">
+            Figure: Number of selected papers by publication year and publication type.
+            The orange segment represents the survey paper, while blue segments represent research papers.
+          </p>
+        </div>
+      </aside>
+
+      <section class="right-side">
+        <div class="right-title">
+          <h2>Selected Papers</h2>
+          <span id="resultText">Showing 10 papers</span>
+        </div>
+        <div id="cards" class="grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    COMP4037 Research Methods Coursework 3.
+  </footer>
+
+<script>
+const papers = [
+  {
+    "id": "smith2017",
+    "title": "The Integration of Occlusion and Disparity Information for Judging Depth in Autism Spectrum Disorder",
+    "authors": "Smith, D.; Ropar, D.; Allen, H. A.",
+    "year": 2017,
+    "type": "Research Paper",
+    "category": "Behavioral and Sensor-Based ASD Evidence",
+    "venue": "Journal of Autism and Developmental Disorders",
+    "doi": "https://doi.org/10.1007/s10803-017-3234-x",
+    "keywords": "ASD, visual perception, depth cues, occlusion, disparity"
+  },
+  {
+    "id": "cassidy2018",
+    "title": "Risk Markers for Suicidality in Autistic Adults",
+    "authors": "Cassidy, S.; Bradley, L.; Shaw, R.; Baron-Cohen, S.",
+    "year": 2018,
+    "type": "Research Paper",
+    "category": "Autistic Traits and Mental Health Risk",
+    "venue": "Molecular Autism",
+    "doi": "https://doi.org/10.1186/s13229-018-0226-4",
+    "keywords": "ASD, suicidality, camouflaging, unmet support needs"
+  },
+  {
+    "id": "egan2018",
+    "title": "The Measurement of Adult Pathological Demand Avoidance Traits",
+    "authors": "Egan, V.; Linenberg, O.; O'Nions, E.",
+    "year": 2018,
+    "type": "Research Paper",
+    "category": "Autistic Traits and Mental Health Risk",
+    "venue": "Journal of Autism and Developmental Disorders",
+    "doi": "https://doi.org/10.1007/s10803-018-3722-7",
+    "keywords": "PDA, EDA-QA, autistic traits, adult assessment"
+  },
+  {
+    "id": "richards2019",
+    "title": "Autistic Traits in Adults Who Have Attempted Suicide",
+    "authors": "Richards, G.; Kenny, R.; Griffiths, S.; Allison, C.; Mosse, D.; Holt, R.; O'Connor, R. C.; Cassidy, S.; Baron-Cohen, S.",
+    "year": 2019,
+    "type": "Research Paper",
+    "category": "Autistic Traits and Mental Health Risk",
+    "venue": "Molecular Autism",
+    "doi": "https://doi.org/10.1186/s13229-019-0274-4",
+    "keywords": "autistic traits, AQ, suicide attempts, mental health"
+  },
+  {
+    "id": "cavus2021",
+    "title": "A Systematic Literature Review on the Application of Machine-Learning Models in Behavioral Assessment of Autism Spectrum Disorder",
+    "authors": "Cavus, N.; Lawan, A. A.; Ibrahim, Z.; Dahiru, A.; Tahir, S.; Abdulrazak, U. I.; Hussaini, A.",
+    "year": 2021,
+    "type": "Survey Paper",
+    "category": "Machine Learning and ASD Detection",
+    "venue": "Journal of Personalized Medicine",
+    "doi": "https://doi.org/10.3390/jpm11040299",
+    "keywords": "systematic review, machine learning, ASD, behavioral assessment"
+  },
+  {
+    "id": "asha2024",
+    "title": "Implementation of Various AI Techniques for Autism Spectrum Disorder Detection",
+    "authors": "Asha, P.; Suresh, L. P.; Raj, A.; Mary, S. P.; Ramani, B. V.; Posonia, A. M.",
+    "year": 2024,
+    "type": "Research Paper",
+    "category": "Machine Learning and ASD Detection",
+    "venue": "ICCPCT",
+    "doi": "https://doi.org/10.1109/ICCPCT61902.2024.10673050",
+    "keywords": "AI, machine learning, ASD detection, model comparison"
+  },
+  {
+    "id": "min2018",
+    "title": "Vocal Stereotypy Detection: An Initial Step to Understanding Emotions of Children with Autism Spectrum Disorder",
+    "authors": "Min, C.-H.; Fetzner, J.",
+    "year": 2018,
+    "type": "Research Paper",
+    "category": "Behavioral and Sensor-Based ASD Evidence",
+    "venue": "IEEE EMBC",
+    "doi": "https://doi.org/10.1109/EMBC.2018.8513050",
+    "keywords": "vocal stereotypy, sensors, K-SVD, emotion detection"
+  },
+  {
+    "id": "liu2013",
+    "title": "An Evaluation of Identification of Suspected Autism Spectrum Disorder (ASD) Cases in Early Intervention (EI) Records",
+    "authors": "Liu, M.; An, Y.; Hu, X.; Langer, D.; Newschaffer, C.; Shea, L.",
+    "year": 2013,
+    "type": "Research Paper",
+    "category": "Machine Learning and ASD Detection",
+    "venue": "IEEE BIBM",
+    "doi": "https://doi.org/10.1109/BIBM.2013.6732559",
+    "keywords": "early intervention records, text classification, ontology, SVM"
+  },
+  {
+    "id": "stevens2017",
+    "title": "A Cluster Analysis of Challenging Behaviors in Autism Spectrum Disorder",
+    "authors": "Stevens, E.; Atchison, A.; Stevens, L.; Hong, E.; Granpeesheh, D.; Dixon, D.; Linstead, E.",
+    "year": 2017,
+    "type": "Research Paper",
+    "category": "Machine Learning and ASD Detection",
+    "venue": "IEEE ICMLA",
+    "doi": "https://doi.org/10.1109/ICMLA.2017.00-85",
+    "keywords": "cluster analysis, challenging behaviors, ABA, ASD"
+  },
+  {
+    "id": "kamala2021",
+    "title": "ML Based Approach to Detect Autism Spectrum Disorder (ASD)",
+    "authors": "Kamala, B.; Pooja, K. S. M.; Varsha, S.; Sivapriya, K.",
+    "year": 2021,
+    "type": "Research Paper",
+    "category": "Machine Learning and ASD Detection",
+    "venue": "ICCCT",
+    "doi": "https://doi.org/10.1109/ICCCT53315.2021.9711826",
+    "keywords": "machine learning, ASD diagnosis, screening tools, CNN, SVM"
+  }
+];
+
+const categories = [...new Set(papers.map(p => p.category))].sort();
+const years = [...new Set(papers.map(p => p.year))].sort((a,b) => a-b);
+
+const categorySelect = document.getElementById('category');
+const yearSelect = document.getElementById('year');
+
+categories.forEach(c => {
+  const opt = document.createElement('option');
+  opt.value = c;
+  opt.textContent = c;
+  categorySelect.appendChild(opt);
+});
+
+years.forEach(y => {
+  const opt = document.createElement('option');
+  opt.value = y;
+  opt.textContent = y;
+  yearSelect.appendChild(opt);
+});
+
+function renderBars() {
+  const byYear = {};
+  years.forEach(y => byYear[y] = {research: 0, survey: 0});
+
+  papers.forEach(p => {
+    if (p.type === 'Survey Paper') byYear[p.year].survey += 1;
+    else byYear[p.year].research += 1;
+  });
+
+  const maxTotal = Math.max(...years.map(y => byYear[y].research + byYear[y].survey));
+  const maxBarHeight = 150;
+  const chart = document.getElementById('barChart');
+  chart.innerHTML = '';
+
+  years.forEach(y => {
+    const research = byYear[y].research;
+    const survey = byYear[y].survey;
+    const total = research + survey;
+    const totalHeight = total ? (total / maxTotal) * maxBarHeight : 0;
+    const researchHeight = total ? (research / total) * totalHeight : 0;
+    const surveyHeight = total ? (survey / total) * totalHeight : 0;
+
+    const item = document.createElement('div');
+    item.className = 'bar-item';
+    item.innerHTML = `
+      <div class="bar-number">${total}</div>
+      <div class="bar" style="height:${totalHeight}px">
+        <div class="seg-research" style="height:${researchHeight}px"></div>
+        <div class="seg-survey" style="height:${surveyHeight}px"></div>
+      </div>
+      <div class="bar-label">${y}</div>
+    `;
+    chart.appendChild(item);
+  });
+}
+
+function doiText(url) {
+  return url.replace('https://doi.org/', '');
+}
+
+function renderCards() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const cat = document.getElementById('category').value;
+  const typ = document.getElementById('type').value;
+  const yr = document.getElementById('year').value;
+
+  const filtered = papers.filter(p => {
+    const text = `${p.title} ${p.authors} ${p.keywords} ${p.venue} ${p.doi}`.toLowerCase();
+    return (!q || text.includes(q)) &&
+           (!cat || p.category === cat) &&
+           (!typ || p.type === typ) &&
+           (!yr || String(p.year) === yr);
+  });
+
+  document.getElementById('totalCount').textContent = filtered.length;
+  document.getElementById('resultText').textContent = `Showing ${filtered.length} paper${filtered.length === 1 ? '' : 's'}`;
+
+  const cards = document.getElementById('cards');
+  cards.innerHTML = '';
+
+  filtered.forEach(p => {
+    const card = document.createElement('article');
+    card.className = 'card';
+    const typeClass = p.type === 'Survey Paper' ? 'type-survey' : '';
+    card.innerHTML = `
+      <h3>${p.title}</h3>
+      <div class="meta"><strong>${p.authors}</strong><br>${p.venue}, ${p.year}</div>
+      <div class="tagrow">
+        <span class="tag ${typeClass}">${p.type}</span>
+        <span class="tag">${p.category}</span>
+      </div>
+      <div class="meta">Keywords: ${p.keywords}</div>
+      <div class="meta"><strong>DOI:</strong> <a class="doi" href="${p.doi}" target="_blank">${doiText(p.doi)}</a></div>
+    `;
+    cards.appendChild(card);
+  });
+}
+
+['search','category','type','year'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderCards);
+  document.getElementById(id).addEventListener('change', renderCards);
+});
+
+renderBars();
+renderCards();
+</script>
+</body>
+</html>
